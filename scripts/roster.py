@@ -34,6 +34,15 @@ SERVICES = ("Jumat", "Sabtu Pagi", "Sabtu Siang")
 SIDE = ("PBK", "PAMS", "PEMUDA")
 SKIP = ("TGL", "HARI", "JAM", "ACARA")
 
+# Saturday times change in January 2027, but the history feeding the rules still
+# has the old ones. Keyed on the old text, so this stops applying by itself once
+# the sheet carries the new times.
+TIMES_2027 = {
+    "09.30 - 11.00": "10.30 - 12.00",               # Sabat Pagi
+    "14.00 - 15.30": "15.00 - 17.00",               # Sabat Sore / Raya
+    "Sabtu / 15.45-16.45": "Sabtu / 13.45-15.00",   # PAMS, PEMUDA
+}
+
 # One person, many spellings. Titles (Pdt/Dkn/Dks/Sdr) are stripped first, so
 # only the genuinely different spellings need a line here.
 # Spelling variants live in aliases.json, which is encrypted in git for the
@@ -334,6 +343,10 @@ def spread(names, columns):
     return dict(zip(columns, names[:keep] + [" & ".join(names[keep:])]))
 
 
+def time_for(text, year):
+    return TIMES_2027.get(text, text) if year >= 2027 else text
+
+
 def to_grid(rules, schedule, year, month):
     """The draft in the newest tab's own layout -- paste straight into Sheets."""
     lay = rules["layout"]
@@ -356,7 +369,7 @@ def to_grid(rules, schedule, year, month):
             continue
         row = {columns["TGL"][0]: when.isoformat(),
                columns["HARI"][0]: slot,
-               columns["JAM"][0]: rules["jam"].get(slot, "")}
+               columns["JAM"][0]: time_for(rules["jam"].get(slot, ""), year)}
         for role, names in picks.items():
             row.update(spread([show(rules, n) for n in names], columns.get(role, [])))
         put(row)
@@ -367,7 +380,7 @@ def to_grid(rules, schedule, year, month):
     for block in side:
         first = block["cols"][0][1]
         labels[first] = block["label"]
-        whens[first] = block["when"]
+        whens[first] = time_for(block["when"], year)
         heads.update({col: head for head, col in block["cols"]})
     put(labels), put(whens), put(heads)
     for i in range(max((len([1 for s, _w, _p in schedule if s == b["label"]])
@@ -462,6 +475,9 @@ def selftest(rules):
     assert grid[0][0].endswith("OKTOBER 2026"), grid[0][0]
     assert [h for h, _c in rules["layout"]["header"]] == \
         [c for c in grid[1] if c], "header row does not match the sheet"
+    for old, new in TIMES_2027.items():
+        assert (time_for(old, 2026), time_for(old, 2027)) == (old, new), old
+    assert time_for("19.00 - 20.30", 2027) == "19.00 - 20.30", "Friday must not move"
     # The workbook we write has to be readable by the parser we already ship.
     with tempfile.NamedTemporaryFile(suffix=".xlsx") as tmp:
         to_xlsx(grid, tmp.name, "Test")

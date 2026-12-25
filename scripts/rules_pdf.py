@@ -16,8 +16,8 @@ from collections import Counter, defaultdict
 
 R = json.load(open(sys.argv[1] if len(sys.argv) > 1 else 'rules.json'))
 SERV = ["Jumat", "Sabtu Pagi", "Sabtu Siang"]
-NAME = {"Jumat": "Sabat Malam (Jumat 19.00)", "Sabtu Pagi": "Sabat Pagi (Sabtu 09.30)",
-        "Sabtu Siang": "Sabat Sore (Sabtu 14.00)"}
+NAME = {"Jumat": "Sabat Malam (Jumat 19.00)", "Sabtu Pagi": "Sabat Pagi (Sabtu 10.30)",
+        "Sabtu Siang": "Sabat Sore (Sabtu 15.00)"}
 SHORT = {"Jumat": "Malam", "Sabtu Pagi": "Pagi", "Sabtu Siang": "Sore"}
 
 # per person: counts per slot and per role
@@ -106,14 +106,14 @@ tr, li {{ break-inside: avoid; }}
 
 <h2>1. Struktur ibadah &amp; jumlah petugas per sel</h2>
 <table class=tmpl><tr><th>Peran</th><th>Sabat Malam<br><span class=f>Jumat 19.00–20.30</span></th>
-<th>Sabat Pagi<br><span class=f>Sabtu 09.30–11.00</span></th>
-<th>Sabat Sore<br><span class=f>Sabtu 14.00–15.30</span></th><th>Ukuran pool</th></tr>{tmpl_rows}</table>
-<p class=sub>Angka = berapa orang mengisi sel itu tiap ibadah.</p>
+<th>Sabat Pagi<br><span class=f>Sabtu 10.30–12.00</span></th>
+<th>Sabat Sore<br><span class=f>Sabtu 15.00–17.00</span></th><th>Ukuran pool</th></tr>{tmpl_rows}</table>
+<p class=sub>Angka = berapa orang mengisi sel itu tiap ibadah. Jam hari Sabtu berlaku mulai Januari 2027.</p>
 <div class=note><b>Berubah sejak Juni 2026:</b> kolom <code>ACARA</code> dihapus, <code>P'BICARA</code> pindah
 ke depan <code>PUJIAN</code>, <code>TEAM AV</code> jadi satu kolom (boleh dua nama), dan
 <b>Konsumsi + Snack hanya di Sabat Malam</b>. Sabat Pagi &amp; Sore tidak lagi punya kedua kolom itu.</div>
-<p>Ibadah tambahan: <b>PBK</b> Rabu 20.00–21.15 (Pujian + Pembicara) · <b>PAMS</b> Sabtu 15.45–16.45 (Pembicara)
-· <b>PEMUDA</b> Sabtu 15.45–16.45 (Pembicara) — baru ada sejak Agustus 2026.</p>
+<p>Ibadah tambahan: <b>PBK</b> Rabu 20.00–21.15 (Pujian + Pembicara) · <b>PAMS</b> Sabtu 13.45–15.00 (Pembicara)
+· <b>PEMUDA</b> Sabtu 13.45–15.00 (Pembicara) — baru ada sejak Agustus 2026.</p>
 
 <h2>2. Siapa boleh di peran &amp; ibadah mana</h2>
 <table><tr><th>Peran</th><th>Sabat Malam (Jumat)</th><th>Sabat Pagi</th><th>Sabat Sore</th></tr>{pool_rows()}</table>
